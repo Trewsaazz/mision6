@@ -4,7 +4,7 @@ La app de Ralentí, el lector OBD que presenté en la landing de la M5. Es un ca
 
 Misión M6 «Boss Final: Next.js» de Desarrollo Web I (U-tad, 2026-27). Next.js 16 con App Router, Cache Components, TypeScript y Tailwind CSS v4, con el mismo sistema de diseño que la M5.
 
-**Producción:** _pendiente de desplegar en Vercel_
+**Producción:** https://mision6-gamma.vercel.app
 
 ## Cómo arrancarlo
 
@@ -105,7 +105,7 @@ Para comprobar que los tests cazan bugs, metí dos a propósito y fallaron: camb
 2. **Lanzó `create-next-app` sobre la carpeta donde yo ya había creado el proyecto.** El propio comando se negó a sobrescribir nada.
 3. **Creó `app/not-found.tsx` vacío y tumbó la app entera con un 500.** Se detectó pidiendo la portada con `curl` y leyendo el log del servidor (`The default export is not a React Component in "/not-found"`).
 4. **El componente cliente importaba un archivo que también tenía el almacén del servidor.** Lo vio al repasar la frontera y separó el almacén en `lib/almacenCostes.ts`, que solo importan los Route Handlers.
-5. **`notFound()` respondía 200 y no 404 en códigos desconocidos.** Se vio con `curl` contra `next start`. Es lo documentado: con streaming la respuesta ya ha empezado con 200; Next pinta la página 404 y añade `noindex`. Lo dejé así y lo explico en la Autopsia.
+5. **`notFound()` respondía 200 y no 404 en códigos desconocidos en local.** Se vio con `curl` contra `next start`. Es lo documentado: con streaming la respuesta ya ha empezado con 200; Next pinta la página 404 y añade `noindex`. Al desplegar lo volvimos a comprobar en Vercel y **allí sí devuelve 404** (cabecera `X-Nextjs-Prerender: 1`: Vercel genera la página entera y la cachea antes de responder). Está explicado en la Autopsia.
 6. **El `npm install` de Vitest falló por un conflicto de versiones** (`@types/node@20` de la plantilla contra Vitest 5). En vez de forzar con `--legacy-peer-deps`, subió `@types/node` a la 24, que es mi versión de Node.
 7. **Un test suyo estaba mal planteado.** Probaba que la API rechazara 99999 €, pero el `max` del `<input>` ya impedía enviarlo. El test falló, se entendió el porqué y se cambió el caso.
 
@@ -129,4 +129,4 @@ Para comprobar que los tests cazan bugs, metí dos a propósito y fallaron: camb
 - **Una base de datos (Vercel KV o Postgres):** es lo correcto para producción, porque en memoria los datos se pierden al reiniciar y en Vercel cada instancia tiene su propio `Map`. La descarté por tiempo y por no añadir credenciales a una entrega. Está marcado con un comentario `shortcut:` justo donde habría que cambiarlo.
 - **Leer los costes en el Server Component y pasarlos como props iniciales:** quitaría el «Cargando…», pero la ficha dejaría de ser estática (un dato que cambia en cada petición obliga a renderizarla en cada visita). Preferí que la ficha sea HTML prerenderizado y que solo la caja de costes sea viva.
 
-**Y un efecto secundario de Cache Components que asumo:** una URL de un código inexistente muestra la página 404 correcta, pero con estado HTTP 200 (y `noindex`), porque la respuesta empieza a transmitirse antes de que se ejecute `notFound()`. Quien necesita el estado de verdad es una máquina, y para eso la API sí responde con un 404 real.
+**Y un efecto secundario de Cache Components que asumo:** con `next start` en local, una URL de un código inexistente muestra la página 404 correcta pero con estado HTTP 200 (y `noindex`), porque la respuesta empieza a transmitirse antes de que se ejecute `notFound()`. En Vercel, en cambio, responde 404 de verdad: la plataforma renderiza la página entera y la cachea antes de enviarla (lo comprobé con `curl -D -`). No he forzado el 404 en local (se podría quitando el streaming de esa ruta) porque la página que ve el usuario es la correcta en los dos casos, y la API devuelve siempre un 404 real.
