@@ -92,6 +92,10 @@ const averias: Averia[] = [
   },
 ];
 
+export function textoCoste(averia: Averia): string {
+  return `De ${averia.costeMin} a ${averia.costeMax} €`;
+}
+
 // async aunque los datos sean locales: las páginas los consumen como una fuente de datos (await + loading.tsx).
 export async function getAverias(): Promise<Averia[]> {
   return averias;
