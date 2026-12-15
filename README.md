@@ -87,28 +87,33 @@ Para comprobar que los tests cazan bugs, metí dos a propósito y fallaron: camb
 
 ## Uso de IA
 
-**Herramienta:** Claude Code (modelo Claude Opus 5.5) trabajando como agente. Escribió el código, ejecutó los comandos, probó la app y hizo los commits. Yo decidí el tema, revisé cada paso y le pedí que me explicara cada archivo.
+**Herramienta:** Claude Code (modelo Claude Opus 5.5) trabajando como agente: escribió el código, ejecutó los comandos, probó la app y hizo los commits.
 
-**Prompts reales:**
+**Cómo trabajamos:** le pedí primero un plan completo. Elegí el tema entre sus propuestas (rechacé la primera) y creé yo el proyecto con `create-next-app`. Hicimos los dos primeros bloques archivo a archivo, pidiéndole que me explicara el código (`lib/averias.ts`, el layout raíz). Después le pedí que terminara el resto y me preparara una guía en PDF de la arquitectura para estudiarla antes de la defensa.
 
-> «tenemos que hacer esto, como empezarias, que ideas tienes, que arquitectura seguimos y todo, full plan y luego vamos paso a paso» (con el enunciado pegado)
+**Prompts reales** (tal cual los escribí):
+
+> «tenemos que hacer esto, como empezarias, que ideas tienes, que arquitectura seguimos y todo, full plan y luego vamos pason a paso» (con el enunciado pegado)
+
+> «esto de averias.ps simplementre es una lista hardcoded de averias de coche en una lista json Averia[]?  Quierio entender el codifo y al final saber leerlo y saber escribir»
 
 > «termina el proyecto entero, explicame con detalle la arquitectura en un pdf, piensa que me haran 5 preguntas de esto»
 
 **Dónde se equivocó el agente y cómo se detectó:**
 
-1. **Propuso un tema que no me convencía** (un «bestiario» de bosses del curso) y estuvo a punto de inventarse los nombres de mis misiones M1–M4. Lo paré y elegí seguir con Ralentí, la marca de mi M5; los 4 primeros códigos salen del `codigos.js` de esa misión.
+1. **Propuso un tema que no me convencía** (un «bestiario» de bosses del curso) y estuvo a punto de inventarse los nombres de mis misiones M1–M4. Lo cambié por Ralentí, la marca de mi M5; los 4 primeros códigos salen del `codigos.js` de esa misión.
 2. **Lanzó `create-next-app` sobre la carpeta donde yo ya había creado el proyecto.** El propio comando se negó a sobrescribir nada.
 3. **Creó `app/not-found.tsx` vacío y tumbó la app entera con un 500.** Se detectó pidiendo la portada con `curl` y leyendo el log del servidor (`The default export is not a React Component in "/not-found"`).
 4. **El componente cliente importaba un archivo que también tenía el almacén del servidor.** Lo vio al repasar la frontera y separó el almacén en `lib/almacenCostes.ts`, que solo importan los Route Handlers.
-5. **Conocimiento desfasado de Next.** En Next 16 `error.tsx` recibe `retry` y no `reset`, y con Cache Components un `GET` sin datos de la petición se prerenderiza. Se cazó leyendo la documentación que viene dentro de `node_modules/next/dist/docs` antes de escribir cada archivo (lo pide el `AGENTS.md` de la plantilla).
-6. **`notFound()` respondía 200 y no 404 en códigos desconocidos.** Se vio con `curl` contra `next start`. Es lo documentado: con streaming la respuesta ya ha empezado con 200; Next pinta la página 404 y añade `noindex`. Lo dejé así y lo explico en la Autopsia.
-7. **`npm install` de Vitest falló por un conflicto de versiones** (`@types/node@20` de la plantilla contra Vitest 5). En vez de forzar con `--legacy-peer-deps`, subió `@types/node` a la 24, que es mi versión de Node.
-8. **Un test suyo estaba mal planteado.** Probaba que la API rechazara 99999 €, pero el `max` del `<input>` ya impedía enviarlo. El test falló, se entendió el porqué y se cambió el caso.
+5. **`notFound()` respondía 200 y no 404 en códigos desconocidos.** Se vio con `curl` contra `next start`. Es lo documentado: con streaming la respuesta ya ha empezado con 200; Next pinta la página 404 y añade `noindex`. Lo dejé así y lo explico en la Autopsia.
+6. **El `npm install` de Vitest falló por un conflicto de versiones** (`@types/node@20` de la plantilla contra Vitest 5). En vez de forzar con `--legacy-peer-deps`, subió `@types/node` a la 24, que es mi versión de Node.
+7. **Un test suyo estaba mal planteado.** Probaba que la API rechazara 99999 €, pero el `max` del `<input>` ya impedía enviarlo. El test falló, se entendió el porqué y se cambió el caso.
 
-**Cómo verifiqué lo generado:** `curl` contra cada endpoint con todos los códigos de estado (200, 201, 400, 404 y 405), `next build` limpio, `tsc` y ESLint sin errores, la app probada en el navegador (enviar un coste y ver la media actualizada), los tests en verde y la prueba de meter bugs a propósito.
+**Para que no se equivocara más:** el `AGENTS.md` de la plantilla avisa de que Next 16 no es el Next que conocen los modelos. Por eso el agente leyó la documentación que viene en `node_modules/next/dist/docs` **antes** de escribir cada tipo de archivo. Así evitó dos fallos típicos de código antiguo: en Next 16 `error.tsx` recibe `retry` (antes `reset`), y con Cache Components un `GET` que no lee la petición se prerenderiza y se congela (de ahí el `connection()`).
 
-**Escrito a mano / decidido por mí:** el tema y el enfoque de continuar la M5, la revisión de cada archivo con su explicación y este README revisado.
+**Cómo se verificó lo generado:** `curl` contra cada endpoint con todos los códigos de estado (200, 201, 400, 404 y 405), `next build` limpio, `tsc` y ESLint sin errores, la app probada en el navegador (enviar un coste y ver la media actualizada), los 23 tests en verde y dos bugs metidos a propósito que los tests cazaron.
+
+**Lo que hice yo:** crear el proyecto, elegir el tema y la idea de continuar la M5, decidir cuándo pasar de ir archivo a archivo a que lo terminara, y estudiar el código con sus explicaciones y la guía de arquitectura. El código lo escribió el agente.
 
 ## Autopsia
 
