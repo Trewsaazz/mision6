@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { getAveria } from "@/lib/averias";
-import { addCoste, getCostes, resumir, validarCoste } from "@/lib/costes";
+import { addCoste, getCostes } from "@/lib/almacenCostes";
+import { resumir, validarCoste } from "@/lib/costes";
 
 type Contexto = RouteContext<"/api/averias/[codigo]/costes">;
 
