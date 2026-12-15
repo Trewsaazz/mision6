@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/*
+  Sistema de diseño de Ralentí, el mismo de la landing de la M5 (solo los tokens que usa la app).
+  En los componentes solo se usan utilidades generadas desde aquí (bg-papel, text-tinta, font-display...).
+*/
+
+/* inline: las variables de las fuentes las define next/font en <html>, así que se resuelven allí y no aquí */
+@theme inline {
+  --font-display: var(--font-barlow-condensed), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-lcd: var(--font-share-tech-mono), ui-monospace, monospace;
+}
+
+@theme {
+  /* Papel de hoja de taller y tinta azul marino */
+  --color-papel: #e8edf2;
+  --color-papel-hondo: #d9e1ea;
+  --color-tinta: #14233a;
+  --color-tinta-suave: #3e4f67;
+  --color-carbono: #2b4c9b;
+  --color-carbono-hondo: #1f3a7a;
+
+  /* Testigo del motor: el único acento de la marca */
+  --color-ambar: #f0a202;
+
+  /* Pantalla del lector: el código se ve como en un display */
+  --color-pantalla: #0f1a15;
+  --color-fosforo: #ffbf47;
+
+  /* Prisa de una avería: siempre acompañada de texto, nunca solo color */
+  --color-urgente: #b42318;
+  --color-pronto: #8a4b00;
+  --color-espera: #1f6b45;
+
+  --spacing-margen: 1.25rem;
+  --container-texto: 36rem;
+  --container-pagina: 72rem;
+
+  --radius-aparato: 1.5rem;
+  --radius-boton: 0.375rem;
+}
